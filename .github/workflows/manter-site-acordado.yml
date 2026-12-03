@@ -1,0 +1,26 @@
+name: Manter o site acordado
+
+# O Streamlit Community Cloud põe o app para dormir depois de ~12 h sem visita.
+# Este robô abre o site num navegador a cada 6 h; se ele já dormiu, aperta o botão de acordar.
+# Não usa o LLM: só abre a página inicial.
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  acordar:
+    name: Visitar o site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python scripts/acordar_site.py
