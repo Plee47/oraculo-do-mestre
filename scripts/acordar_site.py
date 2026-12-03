@@ -7,10 +7,12 @@ site voltar.
 
 Uso: python scripts/acordar_site.py [URL]
 Não usa o LLM nem lê livros: só abre a página inicial.
+NAVEGADOR=chrome usa o Chrome já instalado (no GitHub Actions) em vez de baixar o Chromium.
 """
 
 from __future__ import annotations
 
+import os
 import re
 import sys
 
@@ -23,7 +25,7 @@ BOTAO_ACORDAR = re.compile(r"get this app back up", re.I)
 
 def acordar(url: str) -> str:
     with sync_playwright() as p:
-        navegador = p.chromium.launch()
+        navegador = p.chromium.launch(channel=os.environ.get("NAVEGADOR") or None)
         pagina = navegador.new_page()
         pagina.goto(url, wait_until="domcontentloaded", timeout=90_000)
         botao = pagina.get_by_role("button", name=BOTAO_ACORDAR)

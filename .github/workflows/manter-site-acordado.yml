@@ -22,5 +22,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install playwright
-      - run: python -m playwright install --with-deps chromium
+      # O runner já tem o Google Chrome: instalar o Chromium com dependências levava 14 min.
       - run: python scripts/acordar_site.py
+        env:
+          NAVEGADOR: chrome
